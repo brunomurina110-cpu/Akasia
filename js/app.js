@@ -695,7 +695,7 @@
             <div class="drop-portal-gradient-overlay"></div>
             ${indicatorsHtml}
             <div class="drop-portal-top-bar">
-              <span class="badge-portal ${drop.badgeType === 'available' ? 'badge-available' : 'badge-soon'}">
+              <span class="badge-portal ${drop.badgeType === 'available' ? 'badge-available' : (drop.badgeType === 'sold' || drop.badgeType === 'sold-out' || drop.badgeType === 'agotado') ? 'badge-sold' : 'badge-soon'}">
                 <span class="dot-pulse"></span> ${drop.badge}
               </span>
             </div>

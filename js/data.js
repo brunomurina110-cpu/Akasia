@@ -47,8 +47,8 @@ const DROPS_PORTAL_CONFIG = [
     id: "drop-1",
     title: "DROP 1",
     subtitle: "",
-    badge: "DISPONIBLE",
-    badgeType: "available", // 'available' o 'coming-soon'
+    badge: "DROP AGOTADO",
+    badgeType: "sold", // 'available', 'sold' o 'coming-soon'
     buttonText: "EXPLORAR DROP 1",
     url: "drop-1.html",
     // Fotos dinámicas que rotan en la tarjeta del Drop 1 (dentro de assets/Botones Drops/Drop 1/):
@@ -112,7 +112,7 @@ const NECKLACES_DATA = [
     length: "40 cm",
     diameter: "12,75 cm",
     price: "35.000",
-    isSold: false,
+    isSold: true,
     flatImage: "assets/collares/Drop 1/Frida/FridaPrincipal.png",
     wornImage: "assets/collares/Drop 1/Frida/FridaModelo.png"
   },
