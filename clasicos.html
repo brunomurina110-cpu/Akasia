@@ -131,6 +131,16 @@
           </svg>
           <span>@ak4sia_</span>
         </a>
+
+        <!-- Shopping Cart Button -->
+        <button type="button" class="btn-cart" id="cartToggleBtn" aria-label="Abrir carrito de compras" aria-expanded="false" title="Ver carrito">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="cart-badge" id="cartBadge" aria-live="polite" hidden>0</span>
+        </button>
       </div>
     </div>
   </header>
@@ -166,7 +176,7 @@
           <a href="drop-2.html" class="mobile-nav-link">
             <span class="link-num">02</span>
             <span class="link-text">Drop 2</span>
-            <span class="mobile-link-badge soon">Coming Soon</span>
+            <span class="mobile-link-badge available">Limitado</span>
           </a>
         </li>
         <li>
@@ -238,13 +248,13 @@
           </div>
 
           <!-- Especificaciones Técnicas (Largo y Diámetro) -->
-          <div class="modal-specs-box">
+          <div class="modal-specs-box" id="modalSpecsBox">
             <div class="modal-specs-list">
-              <div class="modal-spec-item">
+              <div class="modal-spec-item" id="modalLengthItem">
                 <span>Largo:</span>
                 <strong id="modalLength"></strong>
               </div>
-              <div class="modal-spec-item">
+              <div class="modal-spec-item" id="modalDiameterItem">
                 <span>Diámetro:</span>
                 <strong id="modalDiameter"></strong>
               </div>
@@ -252,12 +262,12 @@
           </div>
 
           <div class="modal-cta-wrap">
-            <a href="#" target="_blank" rel="noopener noreferrer" class="btn-primary btn-modal-wa" id="modalWaBtn">
-              Pedí esta Pieza por WhatsApp
-            </a>
+            <button type="button" class="btn-primary btn-modal-wa" id="modalWaBtn">
+              Agregar al carrito
+            </button>
 
             <!-- Selector de fotos: Foto Pieza y Puesto en Modelo -->
-            <div class="modal-view-tabs">
+            <div class="modal-view-tabs" id="modalViewTabs">
               <button class="modal-tab-btn active" id="modalTabFlat" type="button">
                 <span>✦ FOTO PIEZA</span>
               </button>

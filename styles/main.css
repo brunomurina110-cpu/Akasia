@@ -377,6 +377,83 @@ img {
   transform: translateY(-1px);
 }
 
+/* Header Cart Button (junto a Instagram, misma colorimetría Akasia) */
+.btn-cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 38px;
+  height: 36px;
+  padding: 0.42rem 0.72rem;
+  border-radius: var(--radius-full);
+  background: rgba(74, 0, 1, 0.05);
+  border: 1px solid var(--surface-glass-border);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-cart.has-items {
+  border-color: var(--surface-border-strong);
+  background: rgba(74, 0, 1, 0.09);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-cart:hover {
+    background: var(--oxblood);
+    color: var(--ivory);
+    border-color: var(--oxblood);
+    transform: translateY(-1px);
+  }
+
+  .btn-cart:hover .cart-badge {
+    background: var(--ivory);
+    color: var(--oxblood);
+  }
+}
+
+.btn-cart:active {
+  transform: scale(0.95);
+}
+
+.cart-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--oxblood);
+  color: var(--ivory);
+  border: 1.5px solid var(--ivory);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(74, 0, 1, 0.25);
+  transition: transform 200ms var(--ease-out), background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.cart-badge[hidden] {
+  display: none;
+}
+
+.cart-badge.is-popping {
+  transform: scale(1.22);
+}
+
 /* Mobile Menu Toggle Button (oculto en desktop) */
 .mobile-menu-toggle {
   display: none;
@@ -1047,6 +1124,12 @@ img {
     padding: 0.42rem 0.55rem;
   }
 
+  .btn-cart {
+    min-width: 34px;
+    height: 34px;
+    padding: 0.36rem 0.52rem;
+  }
+
   /* Altura armónica para fotos verticales 4:5 de Akasia en móvil */
   .hero-carousel-container {
     height: clamp(460px, 68vh, 580px);
@@ -1130,9 +1213,9 @@ img {
   }
 
   .badge-counter {
-    font-size: 0.72rem;
-    padding: 0.3rem 0.55rem;
-    gap: 0.35rem;
+    font-size: 0.64rem;
+    padding: 0.28rem 0.48rem;
+    gap: 0.3rem;
   }
 
   .badge-counter .dot {
@@ -1145,7 +1228,21 @@ img {
   }
 
   .btn-ig {
-    padding: 0.38rem 0.48rem;
+    padding: 0.36rem 0.46rem;
+  }
+
+  .btn-cart {
+    min-width: 32px;
+    height: 32px;
+    padding: 0.32rem 0.46rem;
+  }
+
+  .cart-badge {
+    min-width: 17px;
+    height: 17px;
+    font-size: 0.6rem;
+    top: -4px;
+    right: -4px;
   }
 
   .btn-discover-drop {
