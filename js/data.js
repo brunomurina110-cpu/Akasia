@@ -231,13 +231,14 @@ const DROP_2_DATA = [
     diameter: "12,10 cm",
     price: "25.000",
     isSold: false,
-    flatImage: "assets/collares/Drop 2/Circecolores/CirceTurquesaPrincipal.png",
-    wornImage: "assets/collares/Drop 2/Circecolores/CirceTurquesaModelo.png",
+    flatImage: "assets/collares/Drop 2/Circecolores/CirceNaranjaPrincipal.png",
+    wornImage: "assets/collares/Drop 2/Circecolores/CirceNaranjaModelo.png",
     colors: [
       {
         id: "turquesa",
         name: "Turquesa",
         hex: "#0fa99c",
+        isSold: true,
         flatImage: "assets/collares/Drop 2/Circecolores/CirceTurquesaPrincipal.png",
         wornImage: "assets/collares/Drop 2/Circecolores/CirceTurquesaModelo.png"
       },
@@ -245,6 +246,7 @@ const DROP_2_DATA = [
         id: "blanco",
         name: "Blanco",
         hex: "#efe8d8",
+        isSold: false,
         flatImage: "assets/collares/Drop 2/Circecolores/CirceBlancoPrincipal.png",
         wornImage: "assets/collares/Drop 2/Circecolores/CirceBlancoModelo.png"
       },
@@ -252,6 +254,7 @@ const DROP_2_DATA = [
         id: "crudo",
         name: "Crudo",
         hex: "#9c6b32",
+        isSold: false,
         flatImage: "assets/collares/Drop 2/Circecolores/CirceCrudoPrincipal.png",
         wornImage: "assets/collares/Drop 2/Circecolores/CirceCrudoModelo.png"
       },
@@ -259,6 +262,7 @@ const DROP_2_DATA = [
         id: "fucsia",
         name: "Fucsia",
         hex: "#8e1f3a",
+        isSold: true,
         flatImage: "assets/collares/Drop 2/Circecolores/CirceFucsiaPrincipal.png",
         wornImage: "assets/collares/Drop 2/Circecolores/CirceFucsiaModelo.png"
       },
@@ -266,6 +270,7 @@ const DROP_2_DATA = [
         id: "naranja",
         name: "Naranja",
         hex: "#e84c1e",
+        isSold: false,
         flatImage: "assets/collares/Drop 2/Circecolores/CirceNaranjaPrincipal.png",
         wornImage: "assets/collares/Drop 2/Circecolores/CirceNaranjaModelo.png"
       },
@@ -273,6 +278,7 @@ const DROP_2_DATA = [
         id: "rosa",
         name: "Rosa",
         hex: "#e39a8e",
+        isSold: false,
         flatImage: "assets/collares/Drop 2/Circecolores/CirceRosaPrincipal.png",
         wornImage: "assets/collares/Drop 2/Circecolores/CirceRosaModelo.png"
       }

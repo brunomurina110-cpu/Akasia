@@ -387,6 +387,22 @@
   border-radius: 50%;
   border: 1px solid rgba(74, 0, 1, 0.28);
   flex-shrink: 0;
+  position: relative;
+}
+
+.card-color-dot.is-sold-dot {
+  opacity: 0.35;
+}
+
+.card-color-dot.is-sold-dot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -1px;
+  right: -1px;
+  height: 1.5px;
+  background: var(--oxblood);
+  transform: translateY(-50%) rotate(-45deg);
 }
 
 .card-colors-label {
@@ -618,7 +634,11 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: opacity 220ms var(--ease-out);
+  transition: opacity 220ms var(--ease-out), filter 220ms var(--ease-out);
+}
+
+.modal-main-img.is-sold-preview {
+  filter: grayscale(35%) brightness(0.92);
 }
 
 .modal-cta-wrap {
@@ -803,6 +823,43 @@
 .modal-color-btn.is-selected .color-swatch {
   border-color: rgba(234, 230, 224, 0.9);
   box-shadow: 0 0 0 1px rgba(74, 0, 1, 0.25);
+}
+
+.modal-color-btn.is-sold-color {
+  background: rgba(74, 0, 1, 0.04);
+  color: var(--text-dim);
+  border-style: dashed;
+}
+
+.modal-color-btn.is-sold-color > span:nth-child(2) {
+  text-decoration: line-through;
+}
+
+.modal-color-btn.is-sold-color .color-swatch {
+  opacity: 0.45;
+  position: relative;
+}
+
+.modal-color-btn.is-sold-color.is-selected {
+  background: #6c5955;
+  border-color: #6c5955;
+  border-style: solid;
+  color: var(--ivory);
+}
+
+.color-sold-tag {
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.12rem 0.38rem;
+  border-radius: var(--radius-full);
+  background: rgba(74, 0, 1, 0.1);
+  color: var(--sold-badge-text);
+}
+
+.modal-color-btn.is-sold-color.is-selected .color-sold-tag {
+  background: rgba(234, 230, 224, 0.22);
+  color: var(--ivory);
 }
 
 .modal-specs-box {

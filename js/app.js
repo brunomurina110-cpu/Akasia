@@ -74,6 +74,21 @@
       return 'Akasia';
     }
 
+    isProductSoldOut(product) {
+      if (!product) return true;
+      if (product.isClassic) return false;
+      if (product.isSold) return true;
+      if (Array.isArray(product.colors) && product.colors.length > 0) {
+        return product.colors.every(c => Boolean(c.isSold));
+      }
+      return false;
+    }
+
+    getDefaultColor(product) {
+      if (!product || !Array.isArray(product.colors) || product.colors.length === 0) return null;
+      return product.colors.find(c => !c.isSold) || product.colors[0];
+    }
+
     parsePrice(priceStr) {
       if (!priceStr) return null;
       const digits = String(priceStr).replace(/[^\d]/g, '');
@@ -172,7 +187,7 @@
         targetCollection = [...this.necklaces, ...this.drop2];
       }
 
-      const availableCount = targetCollection.filter(n => !n.isSold).length;
+      const availableCount = targetCollection.filter(n => !this.isProductSoldOut(n)).length;
 
       if (counterEl) {
         if (availableCount > 1) {
@@ -246,24 +261,31 @@
 
     renderProductCard(item, { isClassic = false, isDrop2 = false } = {}) {
       const collection = isClassic ? 'clasicos' : (isDrop2 ? 'drop-2' : 'drop-1');
-      const isSold = Boolean(item.isSold) && !isClassic;
+      const isSold = this.isProductSoldOut(item) && !isClassic;
       const hasWorn = Boolean(item.wornImage && String(item.wornImage).trim());
       const hasPrice = Boolean(item.price && String(item.price).trim());
       const hasLength = Boolean(item.length && String(item.length).trim());
       const hasDiameter = Boolean(item.diameter && String(item.diameter).trim());
       const hasColors = Array.isArray(item.colors) && item.colors.length > 1;
+      const availableColorsCount = hasColors ? item.colors.filter(c => !c.isSold).length : 0;
 
       const priceHtml = hasPrice
         ? `<span class="card-price">${DEFAULT_CONFIG.currency} ${item.price}</span>`
         : `<span class="card-price card-price-consult">Consultar</span>`;
 
+      const colorsPreviewLabel = hasColors
+        ? (availableColorsCount > 0 && availableColorsCount < item.colors.length
+          ? `${availableColorsCount} ${availableColorsCount === 1 ? 'color disponible' : 'colores disponibles'}`
+          : `${item.colors.length} colores · Ver opciones`)
+        : '';
+
       const colorsPreviewHtml = hasColors ? `
             <!-- Indicador de variantes de color -->
-            <button type="button" class="card-colors-preview" data-action="view-modal" data-id="${item.id}" data-collection="${collection}" title="Elegir entre ${item.colors.length} colores disponibles">
+            <button type="button" class="card-colors-preview" data-action="view-modal" data-id="${item.id}" data-collection="${collection}" title="Ver colores disponibles">
               <span class="card-color-dots" aria-hidden="true">
-                ${item.colors.map(c => `<span class="card-color-dot" style="background-color: ${c.hex};"></span>`).join('')}
+                ${item.colors.map(c => `<span class="card-color-dot ${c.isSold ? 'is-sold-dot' : ''}" style="background-color: ${c.hex};"></span>`).join('')}
               </span>
-              <span class="card-colors-label">${item.colors.length} colores · Ver opciones</span>
+              <span class="card-colors-label">${colorsPreviewLabel}</span>
             </button>` : '';
 
       const specsHtml = (hasLength || hasDiameter) ? `
@@ -363,6 +385,12 @@
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-id');
           const collection = btn.getAttribute('data-collection');
+          const resolved = this.resolveProduct(id, collection);
+          // Si la pieza tiene múltiples colores (ej. CIRCE), abrir modal para elegir un color disponible
+          if (resolved && Array.isArray(resolved.product.colors) && resolved.product.colors.length > 1) {
+            this.openProductModal(id, collection);
+            return;
+          }
           const added = this.addToCart(id, collection);
           if (added) {
             this.flashAddedFeedback(btn, 'Agregado');
@@ -414,8 +442,10 @@
 
       // Ordenar: Piezas disponibles primero, piezas agotadas al fondo
       const sortedDrop2 = [...this.drop2].sort((a, b) => {
-        if (a.isSold === b.isSold) return 0;
-        return a.isSold ? 1 : -1;
+        const aSold = this.isProductSoldOut(a);
+        const bSold = this.isProductSoldOut(b);
+        if (aSold === bSold) return 0;
+        return aSold ? 1 : -1;
       });
 
       grid.innerHTML = sortedDrop2.map(item => this.renderProductCard(item, { isClassic: false, isDrop2: true })).join('');
@@ -581,7 +611,10 @@
       if (modalWaBtn) {
         modalWaBtn.addEventListener('click', (e) => {
           e.preventDefault();
-          if (!this.selectedProduct || (this.selectedProduct.isSold && !this.selectedProduct.isClassic)) {
+          const isCurrentSold = !this.selectedProduct ||
+            (this.selectedProduct.isSold && !this.selectedProduct.isClassic) ||
+            Boolean(this.selectedColor && this.selectedColor.isSold);
+          if (isCurrentSold) {
             return false;
           }
           const colorId = this.selectedColor ? this.selectedColor.id : null;
@@ -590,6 +623,55 @@
             this.flashAddedFeedback(modalWaBtn, 'Agregado al carrito');
           }
         });
+      }
+    }
+
+    updateModalAvailabilityUI() {
+      if (!this.selectedProduct) return;
+      const product = this.selectedProduct;
+      const color = this.selectedColor;
+      const isDrop2Product = this.selectedCollection === 'drop-2' || (!product.isClassic && this.drop2.some(p => p.id === product.id));
+      const isColorSold = Boolean(color && color.isSold);
+      const isItemSold = (!product.isClassic && (product.isSold || this.isProductSoldOut(product))) || isColorSold;
+
+      const modalStatus = document.getElementById('modalStatus');
+      const modalWaBtn = document.getElementById('modalWaBtn');
+      const modalMainImg = document.getElementById('modalMainImg');
+
+      if (modalMainImg) {
+        modalMainImg.classList.toggle('is-sold-preview', isItemSold);
+      }
+
+      if (modalStatus) {
+        if (product.isClassic) {
+          modalStatus.className = 'badge-status available';
+          modalStatus.textContent = 'Stock Permanente';
+        } else if (isDrop2Product) {
+          modalStatus.className = `badge-status ${isItemSold ? 'sold' : 'available'}`;
+          modalStatus.textContent = isItemSold ? 'Agotado' : 'Disponible';
+        } else {
+          modalStatus.className = `badge-status ${isItemSold ? 'sold' : 'available'}`;
+          modalStatus.textContent = isItemSold ? 'Pieza Vendida' : 'Disponible 1/1';
+        }
+      }
+
+      if (modalWaBtn) {
+        if (isItemSold) {
+          modalWaBtn.className = 'btn-primary btn-modal-wa btn-sold-out';
+          modalWaBtn.disabled = true;
+          modalWaBtn.innerHTML = isColorSold ? 'Color agotado' : (isDrop2Product ? 'Agotado' : 'Pieza Vendida');
+        } else {
+          modalWaBtn.className = 'btn-primary btn-modal-wa';
+          modalWaBtn.disabled = false;
+          modalWaBtn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>Agregar al carrito</span>
+        `;
+        }
       }
     }
 
@@ -603,7 +685,7 @@
       this.selectedProduct = product;
       this.selectedCollection = resolvedCollection;
       const hasColors = Array.isArray(product.colors) && product.colors.length > 0;
-      this.selectedColor = hasColors ? product.colors[0] : null;
+      this.selectedColor = hasColors ? this.getDefaultColor(product) : null;
       this.modalActiveTab = 'flat';
 
       const modalBackdrop = document.getElementById('productModalBackdrop');
@@ -646,19 +728,28 @@
       if (modalColorsBox && modalColorOptions) {
         if (hasColors) {
           modalColorsBox.style.display = '';
-          if (modalActiveColorName) modalActiveColorName.textContent = this.selectedColor.name;
+          if (modalActiveColorName) {
+            modalActiveColorName.textContent = this.selectedColor.isSold
+              ? `${this.selectedColor.name} (Agotado)`
+              : this.selectedColor.name;
+          }
 
-          modalColorOptions.innerHTML = product.colors.map((color, idx) => `
+          modalColorOptions.innerHTML = product.colors.map(color => {
+            const isSelected = color.id === this.selectedColor.id;
+            const isColorSold = Boolean(color.isSold);
+            return `
             <button type="button"
-                    class="modal-color-btn ${idx === 0 ? 'is-selected' : ''}"
+                    class="modal-color-btn ${isSelected ? 'is-selected' : ''} ${isColorSold ? 'is-sold-color' : ''}"
                     data-color-id="${color.id}"
                     role="radio"
-                    aria-checked="${idx === 0 ? 'true' : 'false'}"
-                    title="Ver en color ${color.name}">
+                    aria-checked="${isSelected ? 'true' : 'false'}"
+                    title="${isColorSold ? `${color.name} — Agotado` : `Ver en color ${color.name}`}">
               <span class="color-swatch" style="background-color: ${color.hex};"></span>
               <span>${color.name}</span>
+              ${isColorSold ? '<span class="color-sold-tag">Agotado</span>' : ''}
             </button>
-          `).join('');
+          `;
+          }).join('');
 
           modalColorOptions.querySelectorAll('.modal-color-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -680,40 +771,8 @@
         }
       }
 
-      // Estado Vendido / Disponible / Edición Limitada / Clásico Permanente
-      const isDrop2Product = collection === 'drop-2' || (!product.isClassic && this.drop2.some(p => p.id === product.id));
-      if (modalStatus) {
-        if (product.isClassic) {
-          modalStatus.className = 'badge-status available';
-          modalStatus.textContent = 'Stock Permanente';
-        } else if (isDrop2Product) {
-          modalStatus.className = `badge-status ${product.isSold ? 'sold' : 'available'}`;
-          modalStatus.textContent = product.isSold ? 'Agotado' : 'Disponible';
-        } else {
-          modalStatus.className = `badge-status ${product.isSold ? 'sold' : 'available'}`;
-          modalStatus.textContent = product.isSold ? 'Pieza Vendida' : 'Disponible 1/1';
-        }
-      }
-
-      // Botón Agregar al Carrito en Modal
-      if (modalWaBtn) {
-        if (product.isSold && !product.isClassic) {
-          modalWaBtn.className = 'btn-primary btn-modal-wa btn-sold-out';
-          modalWaBtn.disabled = true;
-          modalWaBtn.innerHTML = isDrop2Product ? 'Agotado' : 'Pieza Vendida';
-        } else {
-          modalWaBtn.className = 'btn-primary btn-modal-wa';
-          modalWaBtn.disabled = false;
-          modalWaBtn.innerHTML = `
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;" aria-hidden="true">
-            <circle cx="9" cy="21" r="1"></circle>
-            <circle cx="20" cy="21" r="1"></circle>
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-          </svg>
-          <span>Agregar al carrito</span>
-        `;
-        }
-      }
+      // Estado y botón de compra (respeta disponibilidad por producto y por color)
+      this.updateModalAvailabilityUI();
 
       this.setModalTab('flat');
 
@@ -733,9 +792,12 @@
       const modalActiveColorName = document.getElementById('modalActiveColorName');
       const modalColorOptions = document.getElementById('modalColorOptions');
       const modalViewTabs = document.getElementById('modalViewTabs') || document.querySelector('.modal-view-tabs');
-      const modalWaBtn = document.getElementById('modalWaBtn');
 
-      if (modalActiveColorName) modalActiveColorName.textContent = nextColor.name;
+      if (modalActiveColorName) {
+        modalActiveColorName.textContent = nextColor.isSold
+          ? `${nextColor.name} (Agotado)`
+          : nextColor.name;
+      }
 
       if (modalColorOptions) {
         modalColorOptions.querySelectorAll('.modal-color-btn').forEach(btn => {
@@ -748,6 +810,7 @@
       const hasWorn = Boolean(nextColor.wornImage && String(nextColor.wornImage).trim());
       if (modalViewTabs) modalViewTabs.style.display = hasWorn ? '' : 'none';
 
+      this.updateModalAvailabilityUI();
       this.setModalTab(this.modalActiveTab);
     }
 
@@ -1008,7 +1071,12 @@
           .filter(entry => entry && entry.id && entry.quantity > 0)
           .filter(entry => {
             const resolved = this.resolveProduct(entry.id, entry.collection);
-            return resolved && (!resolved.product.isSold || resolved.product.isClassic);
+            if (!resolved || this.isProductSoldOut(resolved.product)) return false;
+            if (Array.isArray(resolved.product.colors) && resolved.product.colors.length > 0) {
+              const matchedColor = resolved.product.colors.find(c => c.id === entry.colorId);
+              if (matchedColor && matchedColor.isSold) return false;
+            }
+            return true;
           })
           .map(entry => ({
             key: entry.key || `${entry.collection || ''}:${entry.id}${entry.colorId ? ':' + entry.colorId : ''}`,
@@ -1062,11 +1130,14 @@
 
       const { product } = resolved;
       const resolvedCollection = resolved.collection;
-      if (product.isSold && !product.isClassic) return false;
+      if (this.isProductSoldOut(product)) return false;
 
       let resolvedColor = null;
       if (Array.isArray(product.colors) && product.colors.length > 0) {
-        resolvedColor = product.colors.find(c => c.id === colorId) || product.colors[0];
+        resolvedColor = colorId
+          ? product.colors.find(c => c.id === colorId)
+          : this.getDefaultColor(product);
+        if (!resolvedColor || resolvedColor.isSold) return false;
       }
       const resolvedColorId = resolvedColor ? resolvedColor.id : null;
       const key = `${resolvedCollection}:${product.id}${resolvedColorId ? ':' + resolvedColorId : ''}`;
