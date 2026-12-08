@@ -200,7 +200,7 @@ const DROP_2_DATA = [
     length: "47 cm",
     diameter: "14,96 cm",
     price: "35.000",
-    isSold: false,
+    isSold: true,
     flatImage: "assets/collares/Drop 2/Astrea/AstreaPrincipal.png",
     wornImage: "assets/collares/Drop 2/Astrea/AstreaModelo.png"
   },
@@ -294,7 +294,7 @@ const DROP_2_DATA = [
     length: "47 cm",
     diameter: "14,96 cm",
     price: "35.000",
-    isSold: false,
+    isSold: true,
     flatImage: "assets/collares/Drop 2/Luma/LumaPrincipal.png",
     wornImage: "assets/collares/Drop 2/Luma/LumaModelo.png"
   },
@@ -304,7 +304,7 @@ const DROP_2_DATA = [
     length: "40 cm",
     diameter: "12,73 cm",
     price: "35.000",
-    isSold: false,
+    isSold: true,
     flatImage: "assets/collares/Drop 2/Nebula/NebulaPrincipal.png",
     wornImage: "assets/collares/Drop 2/Nebula/NebulaModelo.png"
   },
