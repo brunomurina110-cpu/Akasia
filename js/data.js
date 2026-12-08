@@ -320,7 +320,7 @@ const DROP_2_DATA = [
     length: "40 cm",
     diameter: "12,73 cm",
     price: "35.000",
-    isSold: false,
+    isSold: true,
     flatImage: "assets/collares/Drop 2/Nexo/NexoPrincipal.png",
     wornImage: "assets/collares/Drop 2/Nexo/NexoModelo.png"
   },
