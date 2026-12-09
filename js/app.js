@@ -300,11 +300,12 @@
             <img src="${item.wornImage}" 
                  alt="${item.name} - En modelo" 
                  class="card-img card-img-worn" 
-                 loading="lazy">
+                 loading="lazy"
+                 decoding="async">
 
-            <div class="card-photo-toggle-hint">
-              <span>Hover / Tap para alternar vista</span>
-            </div>` : '';
+            <button type="button" class="card-photo-toggle-hint" data-action="toggle-photo" aria-pressed="false" title="Alternar vista pieza / en modelo">
+              <span class="toggle-hint-label">✦ Ver en modelo</span>
+            </button>` : '';
 
       const uniqueBadgeLabel = isClassic ? 'CLASSIC' : (isDrop2 ? 'DROP 2' : '1 OF 1');
       const statusBadgeClass = isSold ? 'sold' : 'available';
@@ -371,9 +372,107 @@
     }
 
     bindProductGridEvents(grid) {
+      const updateToggleHint = (wrapper) => {
+        const btn = wrapper.querySelector('[data-action="toggle-photo"]');
+        if (!btn) return;
+        const showingWorn = wrapper.classList.contains('show-worn') || wrapper.classList.contains('is-hovered');
+        btn.setAttribute('aria-pressed', wrapper.classList.contains('show-worn') ? 'true' : 'false');
+        const label = btn.querySelector('.toggle-hint-label');
+        if (label) {
+          label.textContent = showingWorn ? '✦ Ver pieza' : '✦ Ver en modelo';
+        }
+      };
+
+      const preloadWornImage = (wrapper) => {
+        const wornImg = wrapper.querySelector('.card-img-worn');
+        if (wornImg && wornImg.loading === 'lazy') {
+          wornImg.loading = 'eager';
+        }
+      };
+
+      // Precargar foto en modelo cuando la tarjeta se acerca a la pantalla (evita demoras al hacer hover o tap)
+      if (typeof IntersectionObserver !== 'undefined') {
+        const observer = new IntersectionObserver((entries, obs) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              preloadWornImage(entry.target);
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { rootMargin: '260px 0px' });
+
+        grid.querySelectorAll('.card-media-wrapper:not(.is-single-photo)').forEach(wrapper => {
+          observer.observe(wrapper);
+        });
+      }
+
+      // Botón dedicado para alternar vista pieza / en modelo sin abrir el modal
+      grid.querySelectorAll('[data-action="toggle-photo"]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const wrapper = btn.closest('.card-media-wrapper');
+          if (!wrapper || wrapper.classList.contains('is-single-photo')) return;
+          preloadWornImage(wrapper);
+          wrapper.classList.toggle('show-worn');
+          updateToggleHint(wrapper);
+        });
+      });
+
+      // Hover confiable en PC/notebooks (incluidas notebooks con pantalla táctil) + tap limpio en celular
+      grid.querySelectorAll('.card-media-wrapper:not(.is-single-photo)').forEach(wrapper => {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let suppressNextClick = false;
+
+        wrapper.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+            preloadWornImage(wrapper);
+            wrapper.classList.add('is-hovered');
+            updateToggleHint(wrapper);
+          }
+        });
+
+        wrapper.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+            wrapper.classList.remove('is-hovered');
+            updateToggleHint(wrapper);
+          }
+        });
+
+        wrapper.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch') {
+            touchStartX = e.clientX;
+            touchStartY = e.clientY;
+          }
+        }, { passive: true });
+
+        wrapper.addEventListener('pointerup', (e) => {
+          if (e.pointerType !== 'touch') return;
+          if (e.target && e.target.closest && e.target.closest('[data-action="toggle-photo"]')) return;
+          const dist = Math.hypot(e.clientX - touchStartX, e.clientY - touchStartY);
+          // Solo alternar si fue un toque real (no un scroll)
+          if (dist < 10) {
+            preloadWornImage(wrapper);
+            wrapper.classList.toggle('show-worn');
+            updateToggleHint(wrapper);
+            suppressNextClick = true;
+            setTimeout(() => { suppressNextClick = false; }, 350);
+          }
+        }, { passive: true });
+
+        wrapper.addEventListener('click', (e) => {
+          if (suppressNextClick) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+      });
+
       // Agregar listeners para abrir modal en clic
       grid.querySelectorAll('[data-action="view-modal"]').forEach(el => {
-        el.addEventListener('click', () => {
+        el.addEventListener('click', (e) => {
+          if (e.target && e.target.closest && e.target.closest('[data-action="toggle-photo"]')) return;
           const id = el.getAttribute('data-id');
           const collection = el.getAttribute('data-collection');
           this.openProductModal(id, collection);
@@ -396,13 +495,6 @@
             this.flashAddedFeedback(btn, 'Agregado');
           }
         });
-      });
-
-      // Soporte táctil móvil: alternar foto solo cuando existe foto en modelo
-      grid.querySelectorAll('.card-media-wrapper:not(.is-single-photo)').forEach(wrapper => {
-        wrapper.addEventListener('touchstart', () => {
-          wrapper.classList.toggle('show-worn');
-        }, { passive: true });
       });
     }
 
@@ -978,7 +1070,7 @@
       ` : '';
 
         return `
-        <a href="${drop.url}" class="drop-portal-card" id="portal-card-${drop.id}" data-drop-id="${drop.id}" aria-label="${drop.title} - ${drop.buttonText}">
+        <a href="${drop.url}" class="drop-portal-card ${drop.isCenteredRow ? 'is-centered-row' : ''}" id="portal-card-${drop.id}" data-drop-id="${drop.id}" aria-label="${drop.title} - ${drop.buttonText}">
           <div class="drop-portal-media">
             ${imagesHtml}
             <div class="drop-portal-gradient-overlay"></div>
@@ -992,6 +1084,7 @@
           <div class="drop-portal-content">
             <div class="drop-portal-text-group">
               <h3 class="drop-portal-title">${drop.title}</h3>
+              ${drop.subtitle ? `<p class="drop-portal-subtitle">${drop.subtitle}</p>` : ''}
             </div>
             <div class="drop-portal-btn-wrap">
               <span class="btn-drop-portal">
@@ -1279,6 +1372,26 @@
 
             <div class="cart-drawer-body" id="cartItemsList"></div>
 
+            <!-- Banner destacado de upsell a Classics (siempre visible dentro del carrito) -->
+            <div class="cart-upsell-wrap">
+              <a href="clasicos.html" class="cart-classics-upsell" id="cartClassicsUpsell" title="Ver collares Classics complementarios">
+                <div class="cart-upsell-thumbs" aria-hidden="true">
+                  <img src="assets/Botones Drops/Classics/CalipsoModelo.png" alt="">
+                  <img src="assets/Botones Drops/Classics/ZetaModelo.png" alt="">
+                  <img src="assets/Botones Drops/Classics/RosarioModelo.png" alt="">
+                </div>
+                <div class="cart-upsell-copy">
+                  <span class="cart-upsell-eyebrow">✦ IDEALES PARA COMBINAR</span>
+                  <strong class="cart-upsell-title">Complementá con los Classics</strong>
+                </div>
+                <span class="cart-upsell-arrow" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </span>
+              </a>
+            </div>
+
             <div class="cart-drawer-footer" id="cartDrawerFooter" style="display: none;">
               <div class="cart-summary-row" id="cartSummaryRow"></div>
               <a href="#" target="_blank" rel="noopener noreferrer" class="btn-cart-wa" id="cartWaCheckoutBtn">
@@ -1300,6 +1413,19 @@
       const closeBtn = document.getElementById('cartCloseBtn');
       const backdrop = document.getElementById('cartBackdrop');
       const clearBtn = document.getElementById('cartClearBtn');
+      const classicsUpsell = document.getElementById('cartClassicsUpsell');
+
+      if (classicsUpsell) {
+        classicsUpsell.addEventListener('click', (e) => {
+          const onClasicosPage = typeof window.location !== 'undefined' &&
+            window.location.pathname &&
+            window.location.pathname.toLowerCase().includes('clasicos.html');
+          if (onClasicosPage) {
+            e.preventDefault();
+            this.closeCart();
+          }
+        });
+      }
 
       if (toggleBtn) {
         toggleBtn.addEventListener('click', (e) => {

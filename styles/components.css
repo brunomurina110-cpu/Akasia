@@ -208,9 +208,9 @@
   transform: scale(1.03);
 }
 
-/* Conmutación Hover (Escritorio) */
-@media (hover: hover) and (pointer: fine) {
-  .product-card:hover .card-img-worn {
+/* Conmutación Hover (Escritorio y notebooks con pantalla táctil) */
+@media (any-hover: hover) {
+  .product-card:hover .card-media-wrapper:not(.is-single-photo) .card-img-worn {
     opacity: 1;
     transform: scale(1);
   }
@@ -223,12 +223,15 @@
   }
 }
 
-/* Modo táctil en móvil */
-.card-media-wrapper.show-worn .card-img-worn {
+/* Hover reforzado vía JS para mouse/trackpad y modo táctil/toggle explícito */
+.card-media-wrapper.is-hovered:not(.is-single-photo) .card-img-worn,
+.card-media-wrapper.show-worn:not(.is-single-photo) .card-img-worn {
   opacity: 1 !important;
   transform: scale(1) !important;
 }
-.card-media-wrapper.show-worn .card-img-flat {
+
+.card-media-wrapper.is-hovered:not(.is-single-photo) .card-img-flat,
+.card-media-wrapper.show-worn:not(.is-single-photo) .card-img-flat {
   opacity: 0 !important;
 }
 
@@ -281,26 +284,42 @@
   border: 1px solid rgba(74, 0, 1, 0.3);
 }
 
-/* Indicador visual de doble foto */
+/* Botón pill interactivo para alternar vista pieza / en modelo */
 .card-photo-toggle-hint {
   position: absolute;
   bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 5;
+  z-index: 6;
   font-family: var(--font-mono);
   font-size: 0.65rem;
   letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-primary);
-  background: rgba(234, 230, 224, 0.88);
-  padding: 0.25rem 0.65rem;
+  background: rgba(234, 230, 224, 0.92);
+  padding: 0.34rem 0.78rem;
   border-radius: var(--radius-full);
-  border: 1px solid var(--surface-border-subtle);
+  border: 1px solid var(--surface-border-strong);
   backdrop-filter: blur(6px);
-  pointer-events: none;
-  opacity: 0.9;
-  font-weight: 600;
-  transition: opacity var(--transition-fast);
+  pointer-events: auto;
+  cursor: pointer;
+  white-space: nowrap;
+  opacity: 0.94;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(74, 0, 1, 0.14);
+  transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card-photo-toggle-hint:active {
+  transform: translateX(-50%) scale(0.96);
+}
+
+.card-media-wrapper.show-worn .card-photo-toggle-hint {
+  background: var(--oxblood);
+  color: var(--ivory);
+  border-color: var(--oxblood);
 }
 
 .product-card:hover .card-photo-toggle-hint {
@@ -1437,6 +1456,125 @@
   color: var(--text-secondary);
 }
 
+/* Banner destacado de upsell a Classics dentro del carrito */
+.cart-upsell-wrap {
+  padding: 0.85rem 1.3rem 0.95rem;
+  background: #e4dfd8;
+  border-top: 1px solid var(--surface-glass-border);
+  flex-shrink: 0;
+}
+
+.cart-classics-upsell {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.78rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #4a0001 0%, #6d0406 100%);
+  color: var(--ivory);
+  border: 1.5px solid #4a0001;
+  box-shadow: 0 8px 22px rgba(74, 0, 1, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+  touch-action: manipulation;
+}
+
+.cart-classics-upsell::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(234, 230, 224, 0.16), transparent);
+  transform: skewX(-20deg);
+  animation: cartUpsellSheen 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cartUpsellSheen {
+  0%, 70% { left: -120%; }
+  100% { left: 150%; }
+}
+
+@media (any-hover: hover) {
+  .cart-classics-upsell:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(74, 0, 1, 0.36);
+  }
+
+  .cart-classics-upsell:hover .cart-upsell-arrow {
+    transform: translateX(3px);
+    background: #ffffff;
+  }
+}
+
+.cart-classics-upsell:active {
+  transform: scale(0.98);
+}
+
+.cart-upsell-thumbs {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding-right: 2px;
+}
+
+.cart-upsell-thumbs img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--ivory);
+  background: #f3efe8;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+.cart-upsell-thumbs img + img {
+  margin-left: -12px;
+}
+
+.cart-upsell-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.cart-upsell-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(234, 230, 224, 0.85);
+  font-weight: 700;
+}
+
+.cart-upsell-title {
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.cart-upsell-arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ivory);
+  color: var(--oxblood);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
 .cart-drawer-footer {
   padding: 1.2rem 1.35rem 1.35rem;
   border-top: 1px solid var(--surface-glass-border);
@@ -1790,6 +1928,21 @@
   border-color: #4a0001;
 }
 
+.drop-portal-card.is-centered-row {
+  grid-column: 1 / -1;
+  width: calc((100% - 2.5rem) / 2);
+  justify-self: center;
+}
+
+.drop-portal-subtitle {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: rgba(234, 230, 224, 0.84);
+  margin-top: 0.35rem;
+  line-height: 1.3;
+}
+
 .drop-portal-media {
   position: relative;
   width: 100%;
@@ -2079,6 +2232,10 @@
     max-width: 600px;
   }
 
+  .drop-portal-card.is-centered-row {
+    width: 100%;
+  }
+
   .drop-portal-media {
     aspect-ratio: 16 / 10;
   }
@@ -2275,6 +2432,7 @@
   .modal-dialog,
   .cart-backdrop,
   .cart-drawer,
+  .cart-classics-upsell::before,
   .drop-portal-card,
   .drop-portal-img,
   .floating-wa-btn {

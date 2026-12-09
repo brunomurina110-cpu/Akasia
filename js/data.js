@@ -76,6 +76,23 @@ const DROPS_PORTAL_CONFIG = [
       "assets/Botones Drops/Drop 2/NebulaModelo.png",
       "assets/Botones Drops/Drop 2/OnyxModelo.png"
     ]
+  },
+  {
+    id: "classics",
+    title: "CLASSICS",
+    subtitle: "",
+    badge: "STOCK PERMANENTE",
+    badgeType: "available",
+    buttonText: "EXPLORAR CLASSICS",
+    url: "clasicos.html",
+    isCenteredRow: true,
+    // Fotos dinámicas que rotan en la tarjeta de Classics (dentro de assets/Botones Drops/Classics/):
+    images: [
+      "assets/Botones Drops/Classics/CalipsoModelo.png",
+      "assets/Botones Drops/Classics/ZetaModelo.png",
+      "assets/Botones Drops/Classics/RosarioModelo.png",
+      "assets/Botones Drops/Classics/SilonModelo.png"
+    ]
   }
 ];
 
